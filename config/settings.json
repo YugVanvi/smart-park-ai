@@ -1,0 +1,29 @@
+{
+  "server": {
+    "host": "127.0.0.1",
+    "port": 5000,
+    "base_url": "http://127.0.0.1:5000",
+    "alpr_detect_api": "http://127.0.0.1:5000/api/alpr/detect",
+    "alpr_release_api": "http://127.0.0.1:5000/api/alpr/release",
+    "stream_url": "http://127.0.0.1:5000/video_feed"
+  },
+  "camera": {
+    "default_ip": "10.113.98.211",
+    "stream_port": 81,
+    "socket_timeout_seconds": 10.0
+  },
+  "alpr": {
+    "tesseract_cmd_windows": "C:\\Program Files\\Tesseract-OCR\\tesseract.exe",
+    "motion_cooldown_seconds": 8,
+    "motion_threshold_area": 10000,
+    "ocr_psm": 4
+  },
+  "upscaler": {
+    "model_name": "eugenesiow/edsr-base",
+    "scale_factor": 4
+  },
+  "economy": {
+    "base_simulated_revenue_inr": 1290,
+    "reservation_fee_inr": 30
+  }
+}

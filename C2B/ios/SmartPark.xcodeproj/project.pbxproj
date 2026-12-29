@@ -1,0 +1,38 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+		/* Xcode Project Configuration for SmartPark iOS App */
+		1D60589F0D05DD5A006E1567 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					1D60588E0D05DD5A006E1567 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = 1D6058E50D05DD5A006E1567 /* Build configuration list for PBXProject "SmartPark" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 29B97314FDCFA3AC11CA2CEA /* Main Group */;
+			productRefGroup = 19C28FACFE9D520D11CA2CEA /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				1D60588E0D05DD5A006E1567 /* SmartPark */,
+			);
+		};
+	};
+	rootObject = 1D60589F0D05DD5A006E1567 /* Project object */;
+}

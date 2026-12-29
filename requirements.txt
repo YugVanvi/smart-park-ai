@@ -1,0 +1,8 @@
+--extra-index-url https://download.pytorch.org/whl/cu121
+opencv-python
+pytesseract
+numpy
+PyMuPDF
+torch
+torchvision
+torchaudio

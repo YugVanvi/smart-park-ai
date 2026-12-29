@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPark AI | Secure Operations Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Admin stylesheet -->
+    <link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body class="operator-bg">
+    <!-- Cyberpunk ambient glowing nodes -->
+    <div class="purple-orb orb-1"></div>
+    <div class="purple-orb orb-2"></div>
+
+    <div class="admin-container">
+        <!-- HEADER -->
+        <header class="admin-header glass-card-admin">
+            <div class="logo-area-admin">
+                <div class="logo-pulse-violet"></div>
+                <i class="fa-solid fa-tower-broadcast logo-icon-admin"></i>
+                <div class="logo-text-admin">
+                    <span class="brand-owner-primary">SMART</span><span class="brand-owner-secondary">PARK</span>
+                    <span class="brand-owner-badge">SYSTEM OPERATIONS NODE</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="system-status-admin">
+                    <span class="status-dot pulsing-violet"></span>
+                    <span class="status-label-admin">SECURE ADMIN CLOUD INTERFACE</span>
+                </div>
+                <div class="clock-admin" id="adminClock">00:00:00</div>
+                <a href="/" class="driver-portal-link"><i class="fa-solid fa-circle-user"></i> C2B portal</a>
+            </div>
+        </header>
+
+        <!-- TOP METRICS GRID -->
+        <section class="metrics-grid">
+            <!-- Revenue Card -->
+            <div class="metric-card glass-card-admin border-purple">
+                <div class="metric-icon-wrapper text-purple">
+                    <i class="fa-solid fa-indian-rupee-sign"></i>
+                </div>
+                <div class="metric-info">
+                    <span class="metric-label">DAILY NET REVENUE</span>
+                    <h2 id="metricRevenue" class="text-mono">₹1,290</h2>
+                    <span class="metric-subtext"><i class="fa-solid fa-arrow-trend-up"></i> +12% from target</span>
+                </div>
+            </div>
+
+            <!-- Active Vehicles occupied -->
+            <div class="metric-card glass-card-admin border-red">
+                <div class="metric-icon-wrapper text-red">
+                    <i class="fa-solid fa-car-side"></i>
+                </div>
+                <div class="metric-info">
+                    <span class="metric-label">OCCUPIED BAYS</span>
+                    <h2 id="metricOccupied" class="text-mono">03</h2>
+                    <span class="metric-subtext" id="metricOccupiedPercent">12% full capacity</span>
+                </div>
+            </div>
+
+            <!-- Active Reservations reserved -->
+            <div class="metric-card glass-card-admin border-cyan">
+                <div class="metric-icon-wrapper text-cyan">
+                    <i class="fa-solid fa-ticket"></i>
+                </div>
+                <div class="metric-info">
+                    <span class="metric-label">VIP RESERVATIONS</span>
+                    <h2 id="metricReserved" class="text-mono">0</h2>
+                    <span class="metric-subtext">Awaiting gate check-in</span>
+                </div>
+            </div>
+
+            <!-- Available slots -->
+            <div class="metric-card glass-card-admin border-green">
+                <div class="metric-icon-wrapper text-green">
+                    <i class="fa-solid fa-square-parking"></i>
+                </div>
+                <div class="metric-info">
+                    <span class="metric-label">AVAILABLE BAYS</span>
+                    <h2 id="metricAvailable" class="text-mono">37</h2>
+                    <span class="metric-subtext" id="metricCapacityRatio">37/40 spaces free</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- MAIN MONITORING SECTION -->
+        <section class="main-dashboard-grid">
+            
+            <!-- LEFT SECTION: CAMERA STREAM & MANUAL CONTROLS -->
+            <div class="flex-column-admin">
+                <!-- 1. LIVE CAMERA MONITOR -->
+                <div class="glass-card-admin panel-section-admin">
+                    <div class="section-title-admin">
+                        <i class="fa-solid fa-video text-purple"></i>
+                        <h3>Gate Video Analyzer (ESP32-CAM)</h3>
+                    </div>
+                    
+                    <div class="camera-stream-wrapper">
+                        <!-- Simulated video frame -->
+                        <div class="camera-stream-hud" id="cameraFeed">
+                            <div class="cam-label-tag" id="camLabelTag">CAM_01 | SIMULATOR</div>
+                            <div class="cam-rec-dot-group">
+                                <span class="cam-rec-dot"></span>
+                                <span>REC</span>
+                            </div>
+                            
+                            <!-- Real live stream from physical ESP32-CAM (hidden by default) -->
+                            <img id="physicalCameraStream" src="" alt="ESP32-CAM Stream" style="display: none; width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; z-index: 1;">
+                            
+                            <!-- Static/Cyber overlay canvas -->
+                            <canvas id="cameraOverlayCanvas" style="position: absolute; top: 0; left: 0; z-index: 2; width: 100%; height: 100%;"></canvas>
+                            
+                            <!-- Bounding box target simulated -->
+                            <div class="alpr-bounding-box" id="hudBoundingBox" style="z-index: 3;">
+                                <div class="bbox-corner corner-tl"></div>
+                                <div class="bbox-corner corner-tr"></div>
+                                <div class="bbox-corner corner-bl"></div>
+                                <div class="bbox-corner corner-br"></div>
+                                <div class="bbox-plate-tag" id="bboxPlateText">OCR: SCANNING...</div>
+                            </div>
+                            
+                            <!-- Live grid scan line -->
+                            <div class="scan-laser-line" style="z-index: 3;"></div>
+                            
+                            <div class="watermark-overlay" style="z-index: 3;">RTX 5060 BLACKWELL ADVANCED AI</div>
+                        </div>
+                        
+                        <!-- Physical ESP32 camera streaming controls -->
+                        <div class="camera-control-deck" style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px; background: rgba(79, 70, 229, 0.03); border: 1px solid rgba(79, 70, 229, 0.1); padding: 10px; border-radius: 8px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-size: 11px; font-weight: 700; color: #64748b; letter-spacing: 0.5px;">FEED SOURCE:</span>
+                                <select id="camModeSelect" onchange="toggleCameraSource()" style="background: #ffffff; border: 1px solid rgba(79, 70, 229, 0.15); border-radius: 4px; color: #0f172a; font-family: var(--font-head); font-size: 11px; font-weight: 700; padding: 4px 8px; cursor: pointer; outline: none;">
+                                    <option value="simulated">Simulation Mode</option>
+                                    <option value="physical">Physical ESP32-CAM Feed</option>
+                                </select>
+                            </div>
+                            <div id="espAddressRow" style="display: none; align-items: center; gap: 8px;">
+                                <input type="text" id="espIpInput" placeholder="e.g. 192.168.1.100" style="flex-grow: 1; background: #ffffff; border: 1px solid rgba(79, 70, 229, 0.15); border-radius: 4px; color: #0f172a; font-family: var(--font-term); font-size: 11px; padding: 6px 10px; outline: none; transition: all 0.2s ease;">
+                                <button onclick="connectPhysicalCamera()" style="background: rgba(79, 70, 229, 0.08); border: 1px solid var(--admin-purple); border-radius: 4px; color: var(--admin-purple); font-family: var(--font-head); font-size: 11px; font-weight: 700; padding: 6px 14px; cursor: pointer; transition: all 0.2s ease;">Connect</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. EMERGENCY MANUAL OVERRIDE DECK -->
+                <div class="glass-card-admin panel-section-admin">
+                    <div class="section-title-admin">
+                        <i class="fa-solid fa-circle-exclamation text-red"></i>
+                        <h3>Emergency Override Console</h3>
+                    </div>
+                    
+                    <div class="manual-override-buttons">
+                        <button class="btn-admin btn-admin-purple" onclick="triggerGateOverride('ENTRANCE', 'open')">
+                            <i class="fa-solid fa-door-open"></i> Force Open Entrance Gate
+                        </button>
+                        <button class="btn-admin btn-admin-purple" onclick="triggerGateOverride('EXIT', 'open')">
+                            <i class="fa-solid fa-door-open"></i> Force Open Exit Gate
+                        </button>
+                        <button class="btn-admin btn-admin-danger" onclick="triggerSystemReset()">
+                            <i class="fa-solid fa-radiation"></i> Global Facility Reset (Vacate All)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CENTER COLUMN: ROLLING SYSLOGS TERMINAL -->
+            <div class="glass-card-admin panel-section-admin flex-column-admin flex-grow-admin">
+                <div class="section-title-admin flex-row-space">
+                    <div class="title-left">
+                        <i class="fa-solid fa-terminal text-purple"></i>
+                        <h3>SmartPark Rolling System Logs</h3>
+                    </div>
+                    <span class="badge-hud">SECURE SYS_LOG NODE</span>
+                </div>
+                
+                <div class="log-filter-bar">
+                    <button class="log-filter-btn filter-all active" onclick="filterLogs('all')">All</button>
+                    <button class="log-filter-btn filter-info" onclick="filterLogs('info')">Info</button>
+                    <button class="log-filter-btn filter-success" onclick="filterLogs('success')">Success</button>
+                    <button class="log-filter-btn filter-error" onclick="filterLogs('error')">Errors</button>
+                </div>
+                <div class="syslog-terminal" id="syslogTerminal">
+                    <!-- Loaded dynamically via polling -->
+                    <div class="syslog-line">[19:12:16] [INFO] SmartPark Terminal Handshake established.</div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: 2D REAL-TIME FACILITY OVERVIEW -->
+            <div class="glass-card-admin panel-section-admin">
+                <div class="section-title-admin">
+                    <i class="fa-solid fa-chart-simple text-purple"></i>
+                    <h3>Real-time Facility Grid</h3>
+                </div>
+                
+                <!-- Tab headers -->
+                <div class="building-tabs">
+                    <button class="tab-btn active" onclick="switchAdminTab('A')" id="tab-A">Bldg A</button>
+                    <button class="tab-btn" onclick="switchAdminTab('B')" id="tab-B">Bldg B</button>
+                    <button class="tab-btn" onclick="switchAdminTab('C')" id="tab-C">Bldg C</button>
+                </div>
+                
+                <!-- Dynamic grid overview -->
+                <div class="admin-grid-view">
+                    <div class="overview-grid" id="adminOverviewGrid">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- BOTTOM PANEL: ACTIVE VEHICLES & BOOKINGS TABLE -->
+        <section class="glass-card-admin panel-section-admin">
+            <div class="section-title-admin flex-row-space">
+                <div class="title-left">
+                    <i class="fa-solid fa-table-list text-purple"></i>
+                    <h3>Currently Parked & Active Reservations</h3>
+                </div>
+                <span class="active-count-badge" id="activeCarsCountBadge">0 Cars Active</span>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="cyber-table">
+                    <thead>
+                        <tr>
+                            <th>License Plate</th>
+                            <th>Garage Building</th>
+                            <th>Parking Bay</th>
+                            <th>Bay Size</th>
+                            <th>Session Status</th>
+                            <th>Check-in / Reservation Time</th>
+                            <th>Operator Manual Control</th>
+                        </tr>
+                    </thead>
+                    <tbody id="activeVehiclesTableBody">
+                        <!-- Loaded dynamically -->
+                        <tr class="empty-table-row">
+                            <td colspan="7"><i class="fa-solid fa-circle-nodes"></i> No active vehicles currently in bays.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- Alert sound triggers -->
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playBeep(type) {
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                
+                if (type === 'action') {
+                    osc.frequency.setValueAtTime(900, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(1400, audioCtx.currentTime + 0.08);
+                    gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.08);
+                } else if (type === 'alert') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(350, audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(200, audioCtx.currentTime + 0.2);
+                    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+                } else if (type === 'success') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(500, audioCtx.currentTime);
+                    osc.frequency.setValueAtTime(1000, audioCtx.currentTime + 0.1);
+                    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.25);
+                }
+            } catch (e) {}
+        }
+    </script>
+    <script src="/static/js/admin.js"></script>
+</body>
+</html>

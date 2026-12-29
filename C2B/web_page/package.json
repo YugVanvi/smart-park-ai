@@ -1,0 +1,25 @@
+{
+  "name": "smartpark-web-driver",
+  "version": "1.0.0",
+  "description": "SmartPark AI - C2B Web Driver Portal Desktop App",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win"
+  },
+  "keywords": [
+    "smartpark",
+    "parking",
+    "electron",
+    "web"
+  ],
+  "author": "SmartPark AI Team",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "electron": "^30.0.0",
+    "electron-builder": "^24.13.3"
+  }
+}

@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPark AI | Unified IoT Command Gateway</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Visual Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #f8fafc;
+            --font-head: 'Outfit', sans-serif;
+            --font-mono: 'Space Grotesk', monospace;
+            --neon-cyan: #0284c7;
+            --neon-violet: #4f46e5;
+            --neon-purple: #7c3aed;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            color: #334155;
+            font-family: var(--font-head);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated neon ambient background orbs */
+        .ambient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(140px);
+            z-index: -1;
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        .orb-left {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(2, 132, 199, 0.15) 0%, rgba(255, 255, 255, 0) 70%);
+            top: -100px;
+            left: -150px;
+            animation: floatOrb 12s infinite alternate ease-in-out;
+        }
+
+        .orb-right {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(79, 70, 229, 0.18) 0%, rgba(255, 255, 255, 0) 70%);
+            bottom: -150px;
+            right: -150px;
+            animation: floatOrb 16s infinite alternate-reverse ease-in-out;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(50px) scale(1.1); }
+        }
+
+        /* Central Gateway Container */
+        .gateway-container {
+            max-width: 1200px;
+            width: 100%;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+            z-index: 5;
+        }
+
+        /* Header Block */
+        .gateway-header {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            max-width: 750px;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 8px;
+        }
+
+        .logo-icon {
+            font-size: 38px;
+            color: #0f172a;
+            background: linear-gradient(135deg, var(--neon-cyan) 0%, var(--neon-violet) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 4px rgba(2, 132, 199, 0.15));
+        }
+
+        .logo-text {
+            font-family: var(--font-mono);
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .brand-p1 { color: #0f172a; }
+        .brand-p2 { color: var(--neon-cyan); }
+        .brand-p3 { color: var(--neon-violet); }
+
+        .gateway-header h1 {
+            font-size: 38px;
+            font-weight: 800;
+            color: #0f172a;
+            background: linear-gradient(to right, #0f172a, #334155);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .gateway-header p {
+            font-size: 15px;
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        /* Dual Grid Cards */
+        .gateway-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            width: 100%;
+        }
+
+        .portal-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            border-radius: 24px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 30px;
+            box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.06);
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* Card Inner Glow Effects on Hover */
+        .portal-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent 50%, rgba(255, 255, 255, 0.4) 100%);
+            pointer-events: none;
+        }
+
+        .card-cyan {
+            border-top: 3px solid var(--neon-cyan);
+        }
+
+        .card-cyan:hover {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 25px 50px -12px rgba(2, 132, 199, 0.15),
+                        0 0 35px -5px rgba(2, 132, 199, 0.05);
+            transform: translateY(-6px);
+        }
+
+        .card-violet {
+            border-top: 3px solid var(--neon-violet);
+        }
+
+        .card-violet:hover {
+            border-color: var(--neon-violet);
+            box-shadow: 0 25px 50px -12px rgba(79, 70, 229, 0.15),
+                        0 0 35px -5px rgba(79, 70, 229, 0.05);
+            transform: translateY(-6px);
+        }
+
+        .card-info {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .portal-icon-wrapper {
+            width: 70px;
+            height: 70px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(15, 23, 42, 0.05);
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.9);
+        }
+
+        .card-cyan .portal-icon-wrapper {
+            color: var(--neon-cyan);
+            background: rgba(2, 132, 199, 0.08);
+            border-color: rgba(2, 132, 199, 0.15);
+            filter: drop-shadow(0 2px 4px rgba(2, 132, 199, 0.1));
+        }
+
+        .card-violet .portal-icon-wrapper {
+            color: var(--neon-violet);
+            background: rgba(79, 70, 229, 0.08);
+            border-color: rgba(79, 70, 229, 0.15);
+            filter: drop-shadow(0 2px 4px rgba(79, 70, 229, 0.1));
+        }
+
+        .card-info h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #0f172a;
+            letter-spacing: -0.3px;
+        }
+
+        .card-info p {
+            font-size: 14px;
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        .feature-bullets {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .feature-bullets li {
+            font-size: 13px;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-cyan .feature-bullets li i { color: var(--neon-cyan); }
+        .card-violet .feature-bullets li i { color: var(--neon-violet); }
+
+        .btn-enter {
+            width: 100%;
+            padding: 16px;
+            font-family: var(--font-head);
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .card-cyan .btn-enter {
+            background: linear-gradient(135deg, rgba(2, 132, 199, 0.08) 0%, rgba(2, 132, 199, 0.03) 100%);
+            border: 1px solid rgba(2, 132, 199, 0.3);
+            color: var(--neon-cyan);
+        }
+
+        .card-cyan:hover .btn-enter {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            border-color: #0284c7;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+        }
+
+        .card-violet .btn-enter {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.08) 0%, rgba(79, 70, 229, 0.03) 100%);
+            border: 1px solid rgba(79, 70, 229, 0.3);
+            color: var(--neon-purple);
+        }
+
+        .card-violet:hover .btn-enter {
+            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+            border-color: #4f46e5;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+
+        /* Bottom Status Ticker */
+        .gateway-ticker {
+            background: rgba(255, 255, 255, 0.65);
+            border: 1px solid rgba(15, 23, 42, 0.05);
+            padding: 12px 24px;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: #64748b;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+
+        .ticker-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ticker-item i {
+            color: #10b981; /* Green */
+        }
+
+        /* Responsive */
+        @media (max-width: 820px) {
+            .gateway-grid {
+                grid-template-columns: 1fr;
+            }
+            .gateway-header h1 {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-orb orb-left"></div>
+    <div class="ambient-orb orb-right"></div>
+
+    <div class="gateway-container">
+        <!-- HEADER -->
+        <header class="gateway-header">
+            <div class="logo-area">
+                <i class="fa-solid fa-tower-broadcast logo-icon"></i>
+                <div class="logo-text">
+                    <span class="brand-p1">SMART</span><span class="brand-p2">PARK</span><span class="brand-p3">.AI</span>
+                </div>
+            </div>
+            <h1>Unified Intelligent Parking Platform</h1>
+            <p>A connected smart parking IoT infrastructure bridging drivers and garage operations in real-time. Powering next-gen deep-learning ALPR camera allocation and glassmorphic dashboards.</p>
+        </header>
+
+        <!-- DUAL SELECTION GRID -->
+        <main class="gateway-grid">
+            <!-- 1. DRIVER PORTAL C2B CARD -->
+            <a href="/consumer" class="portal-card card-cyan">
+                <div class="card-info">
+                    <div class="portal-icon-wrapper">
+                        <i class="fa-solid fa-car-side"></i>
+                    </div>
+                    <h2>C2B Driver Booking Portal</h2>
+                    <p>Designed for vehicle operators. Find compatible parking spaces instantly based on vehicle size footprint, check distance metrics, and pre-book digital gate-passes.</p>
+                    <ul class="feature-bullets">
+                        <li><i class="fa-solid fa-circle-dot"></i> Real-time Slot Compatibility Filter (S/M/L)</li>
+                        <li><i class="fa-solid fa-circle-dot"></i> GPS Proximity Finder & Proximity Cards</li>
+                        <li><i class="fa-solid fa-circle-dot"></i> High-Tech QR Code Ticket Pass Generator</li>
+                        <li><i class="fa-solid fa-circle-dot"></i> Canvas HUD Navigation Radar Simulation</li>
+                    </ul>
+                </div>
+                <button class="btn-enter">
+                    <span>Access Driver Portal</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </a>
+
+            <!-- 2. OPERATOR DASHBOARD BTOB CARD -->
+            <a href="/admin" class="portal-card card-violet">
+                <div class="card-info">
+                    <div class="portal-icon-wrapper">
+                        <i class="fa-solid fa-vault"></i>
+                    </div>
+                    <h2>BtoB Security & Operations Console</h2>
+                    <p>Designed for garage owners and gate security. Monitor live ESP32 stream simulations, track rolling log activities, and manual emergency gate override controls.</p>
+                    <ul class="feature-bullets">
+                        <li><i class="fa-solid fa-circle-dot"></i> Simulated Live ESP32 Video Overlay Viewer</li>
+                        <li><i class="fa-solid fa-circle-dot"></i> Autonomous ALPR Vehicle Scan Scanner</li>
+                        <li><i class="fa-solid fa-circle-dot"></i> Monospace System Syslog Terminal</li>
+                        <li><i class="fa-solid fa-circle-dot"></i> Direct Override Gates & Force Vacate Slots</li>
+                    </ul>
+                </div>
+                <button class="btn-enter">
+                    <span>Launch Control Panel</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </a>
+        </main>
+
+        <!-- FOOTER TICKER -->
+        <footer class="gateway-ticker">
+            <div class="ticker-item">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>NVIDIA RTX 5060 NODE ONLINE</span>
+            </div>
+            <div class="ticker-item">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>GATE OCR ENGINE STAND-BY</span>
+            </div>
+            <div class="ticker-item">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>3 GARAGES ACTIVE</span>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

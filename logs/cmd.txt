@@ -1,0 +1,9 @@
+.\venv_cuda\Scripts\activate
+python app.py
+
+
+.\venv_cuda\Scripts\activate
+python app.py
+
+
+PS C:\Users\YUG\OneDrive\Desktop\Smart Park> & C:/Users/YUG/AppData/Local/Microsoft/WindowsApps/python3.13.exe "c:/Users/YUG/OneDrive/Desktop/Smart Park/alpr_system.py"

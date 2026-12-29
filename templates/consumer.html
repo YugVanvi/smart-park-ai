@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPark AI | Driver Portal & Live Spot Finder</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons for visual excellence -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="cyber-bg">
+    <!-- Neon Background Orbs for Premium Glassmorphism Look -->
+    <div class="neon-orb orb-1"></div>
+    <div class="neon-orb orb-2"></div>
+    <div class="neon-orb orb-3"></div>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="cyber-header glass-card">
+            <div class="logo-area">
+                <div class="logo-glow"></div>
+                <i class="fa-solid fa-square-p logo-icon"></i>
+                <div class="logo-text">
+                    <span class="brand-primary">SMART</span><span class="brand-secondary">PARK</span>
+                    <span class="brand-badge">DRIVER PORTAL</span>
+                </div>
+            </div>
+            
+            <div class="header-status">
+                <a href="/" class="btn btn-secondary btn-xs" style="margin-right: 15px; border-radius: 20px; font-weight: 700; padding: 6px 14px; text-decoration: none; display: flex; align-items: center; gap: 6px; font-family: var(--font-head); color: #475569; border: 1px solid rgba(15, 23, 42, 0.08); background: rgba(15, 23, 42, 0.02);">
+                    <i class="fa-solid fa-chevron-left"></i> Gateway Home
+                </a>
+                <div class="status-indicator">
+                    <span class="status-pulse-green"></span>
+                    <span class="status-text">Live Spot Tracking</span>
+                </div>
+                <div class="system-clock" id="systemClock">00:00:00 PM</div>
+            </div>
+        </header>
+
+        <main class="grid-layout">
+            <!-- LEFT PANEL: VEHICLE CONFIG & RECOMMENDATIONS -->
+            <section class="left-panel flex-column">
+                
+                <!-- 1. VEHICLE CONFIGURATOR -->
+                <div class="glass-card panel-section" id="vehicleSelectionCard">
+                    <div class="section-header">
+                        <div class="step-badge">01</div>
+                        <h3>Configure Your Vehicle</h3>
+                    </div>
+                    <p class="section-desc">Select vehicle class to filter compatible spots in real-time.</p>
+                    
+                    <div class="vehicle-options">
+                        <!-- Small Vehicle Card -->
+                        <div class="vehicle-card" data-size="S" onclick="selectVehicleSize('S')" id="vehicle-card-S">
+                            <div class="card-glow"></div>
+                            <div class="vehicle-icon-wrapper">
+                                <i class="fa-solid fa-motorcycle size-icon"></i>
+                            </div>
+                            <div class="vehicle-details">
+                                <span class="vehicle-size-tag">COMPACT / TWO-WHEELER</span>
+                                <h4>Small Class (S)</h4>
+                                <p>Bikes, Scooters, Hatchbacks</p>
+                            </div>
+                            <div class="selection-indicator"><i class="fa-solid fa-circle-check"></i></div>
+                        </div>
+
+                        <!-- Medium Vehicle Card -->
+                        <div class="vehicle-card active" data-size="M" onclick="selectVehicleSize('M')" id="vehicle-card-M">
+                            <div class="card-glow"></div>
+                            <div class="vehicle-icon-wrapper">
+                                <i class="fa-solid fa-car size-icon"></i>
+                            </div>
+                            <div class="vehicle-details">
+                                <span class="vehicle-size-tag">STANDARD PASSENGER</span>
+                                <h4>Medium Class (M)</h4>
+                                <p>Sedans, Crossovers, Coupes</p>
+                            </div>
+                            <div class="selection-indicator"><i class="fa-solid fa-circle-check"></i></div>
+                        </div>
+
+                        <!-- Large Vehicle Card -->
+                        <div class="vehicle-card" data-size="L" onclick="selectVehicleSize('L')" id="vehicle-card-L">
+                            <div class="card-glow"></div>
+                            <div class="vehicle-icon-wrapper">
+                                <i class="fa-solid fa-truck-pickup size-icon"></i>
+                            </div>
+                            <div class="vehicle-details">
+                                <span class="vehicle-size-tag">OVERSIZED VEHICLE</span>
+                                <h4>Large Class (L)</h4>
+                                <p>SUVs, Pickups, Vans, Trucks</p>
+                            </div>
+                            <div class="selection-indicator"><i class="fa-solid fa-circle-check"></i></div>
+                        </div>
+                    </div>
+                    
+                    <div class="compatibility-notice">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span id="compatibilityText">Medium Class vehicles fit in Medium & Large spaces. Small spaces are filtered out.</span>
+                    </div>
+                </div>
+
+                <!-- 2. ROUTE & GEOLOCATION SIMULATOR -->
+                <div class="glass-card panel-section">
+                    <div class="section-header">
+                        <div class="step-badge"><i class="fa-solid fa-location-dot"></i></div>
+                        <h3>Proximity Finder</h3>
+                    </div>
+                    
+                    <div class="location-picker-wrapper">
+                        <label for="locationSelect">Simulate Driver's Location:</label>
+                        <div class="select-glow-wrapper">
+                            <select id="locationSelect" class="cyber-select" onchange="updateDriverLocation()">
+                                <option value="highway">High-Speed Highway Bypass (North Entrance)</option>
+                                <option value="downtown" selected>City Center / Down-town Boulevard (Central)</option>
+                                <option value="westside">Tech-Park West Commercial Center (West End)</option>
+                            </select>
+                            <i class="fa-solid fa-chevron-down select-arrow"></i>
+                        </div>
+                    </div>
+
+                    <!-- Mini Vector HUD Map -->
+                    <div class="mini-hud-map">
+                        <canvas id="hudMapCanvas" width="340" height="150"></canvas>
+                        <div class="map-overlay-text">LIVE HUD GPS TRACKING</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: NEAREST PARKING LOTS & SPOT VISUALIZER -->
+            <section class="right-panel flex-column">
+                
+                <!-- 3. NEAREST PARKING RECOMMENDATION ENGINE -->
+                <div class="panel-section">
+                    <div class="section-header">
+                        <div class="step-badge">02</div>
+                        <h3>Nearest Facilities Match</h3>
+                    </div>
+                    
+                    <div class="buildings-grid" id="buildingsGrid">
+                        <!-- Filled dynamically by JavaScript -->
+                        <div class="skeleton-card"></div>
+                        <div class="skeleton-card"></div>
+                        <div class="skeleton-card"></div>
+                    </div>
+                </div>
+
+                <!-- 4. FLOORS AND LAYOUT VISUALIZER -->
+                <div class="glass-card panel-section flex-grow" id="floorPlanSection">
+                    <div class="layout-header">
+                        <div class="layout-header-left">
+                            <div class="step-badge">03</div>
+                            <h3 id="currentBuildingName">Building Alpha Layout</h3>
+                            <span class="building-tag" id="currentBuildingTag">GJ Preferred</span>
+                        </div>
+                        <div class="legend">
+                            <div class="legend-item"><span class="legend-dot dot-available"></span> Available</div>
+                            <div class="legend-item"><span class="legend-dot dot-occupied"></span> Occupied</div>
+                            <div class="legend-item"><span class="legend-dot dot-reserved"></span> Reserved</div>
+                            <div class="legend-item"><span class="legend-dot dot-locked"></span> Locked (Incompatible)</div>
+                        </div>
+                    </div>
+
+                    <!-- FLOOR LAYOUT CANVAS/GRID -->
+                    <div class="floor-plan-container">
+                        <!-- Main Driveway Lanes and Gates -->
+                        <div class="driveway-lanes">
+                            <div class="driveway-line"></div>
+                            <div class="driveway-text bold-lanes"><i class="fa-solid fa-circle-arrow-right lane-arrow"></i> ONE WAY DRIVEWAY <i class="fa-solid fa-circle-arrow-right lane-arrow"></i></div>
+                        </div>
+
+                        <!-- Slots container -->
+                        <div class="slots-grid" id="slotsGrid">
+                            <!-- Populated dynamically by JS -->
+                        </div>
+                        
+                        <!-- Landmarks for easy orientation -->
+                        <div class="floor-plan-landmarks">
+                            <div class="landmark"><i class="fa-solid fa-elevator"></i> ELEVATOR LOBBY</div>
+                            <div class="landmark"><i class="fa-solid fa-stairs"></i> STAIRS TO STREET</div>
+                            <div class="landmark"><i class="fa-solid fa-door-open"></i> EXIT TO STREET</div>
+                        </div>
+                        
+                        <div class="gate-area">
+                            <div class="gate-hud gate-in">
+                                <span class="gate-title">GATE ENTRANCE</span>
+                                <span class="gate-camera-hud"><i class="fa-solid fa-video blink-icon text-accent"></i> Gate Entrance / Scan Area</span>
+                            </div>
+                            <div class="gate-hud gate-out">
+                                <span class="gate-title">GATE EXIT</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- RESERVATION DIALOG MODAL -->
+    <div class="modal-backdrop" id="reservationModal">
+        <div class="glass-card modal-content">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-signature text-accent"></i> Create Instant Gate-Pass</h3>
+                <button class="close-btn" onclick="closeReservationModal()">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="spot-summary-card">
+                    <div class="summary-info">
+                        <span class="summary-label">ASSIGNED SLOT</span>
+                        <h2 id="modalSlotId">A-M4</h2>
+                    </div>
+                    <div class="summary-info right-align">
+                        <span class="summary-label">VEHICLE SIZE CLASS</span>
+                        <div class="size-badge-glow" id="modalVehicleSizeBadge">MEDIUM (M)</div>
+                    </div>
+                </div>
+
+                <form id="reservationForm" onsubmit="submitReservation(event)">
+                    <div class="form-group">
+                        <label for="plateInput">Enter Vehicle License Plate Number:</label>
+                        <div class="input-glow-wrapper">
+                            <i class="fa-solid fa-credit-card input-icon"></i>
+                            <input type="text" id="plateInput" required placeholder="e.g. GJ01AB1234" class="cyber-input" autocomplete="off" oninput="formatPlateInput(this)">
+                        </div>
+                        <small class="input-tip">Ensure this plate matches your actual vehicle so gate ALPR scans can admit you automatically.</small>
+                    </div>
+
+                    <div class="price-estimate-card">
+                        <div class="estimate-row">
+                            <span>Base Rate:</span>
+                            <span class="text-glow">₹30 / hour</span>
+                        </div>
+                        <div class="estimate-row">
+                            <span>Booking Fee:</span>
+                            <span class="text-green">FREE (Simulated C2B Portal)</span>
+                        </div>
+                        <hr class="cyber-divider">
+                        <div class="estimate-row total-row">
+                            <span>Est. Hourly Total:</span>
+                            <span class="total-price text-accent">₹30</span>
+                        </div>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeReservationModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary btn-submit-glow">
+                            <span>GENERATE GATE-PASS</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- TICKET CONFIRMATION DIALOG MODAL -->
+    <div class="modal-backdrop" id="ticketModal">
+        <div class="glass-card modal-content ticket-card-theme">
+            <div class="ticket-neon-border"></div>
+            <div class="modal-header ticket-header">
+                <div class="ticket-brand">
+                    <i class="fa-solid fa-square-p ticket-logo-icon"></i>
+                    <span>SMARTPARK DIGITAL PASS</span>
+                </div>
+                <button class="close-btn" onclick="closeTicketModal()">&times;</button>
+            </div>
+            
+            <div class="modal-body ticket-body">
+                <div class="ticket-status-row">
+                    <span class="ticket-badge"><i class="fa-solid fa-check-circle"></i> VIP SPOT GUARANTEED</span>
+                </div>
+
+                <div class="ticket-grid">
+                    <div class="ticket-cell">
+                        <span class="ticket-label">BUILDING</span>
+                        <span class="ticket-val" id="ticketBuilding">Building A (Local Hub)</span>
+                    </div>
+                    <div class="ticket-cell right-align">
+                        <span class="ticket-label">RESERVED BAY</span>
+                        <span class="ticket-val text-accent text-large-bold" id="ticketSlot">A-M4</span>
+                    </div>
+                    <div class="ticket-cell">
+                        <span class="ticket-label">LICENSE PLATE</span>
+                        <span class="ticket-val" id="ticketPlate">GJ01AB1234</span>
+                    </div>
+                    <div class="ticket-cell right-align">
+                        <span class="ticket-label">VEHICLE SIZE</span>
+                        <span class="ticket-val" id="ticketSize">MEDIUM (M)</span>
+                    </div>
+                    <div class="ticket-cell">
+                        <span class="ticket-label">PASS ID</span>
+                        <span class="ticket-val text-mono" id="ticketPassId">RES-88B923</span>
+                    </div>
+                    <div class="ticket-cell right-align">
+                        <span class="ticket-label">VALIDITY</span>
+                        <span class="ticket-val text-green">24 HOURS</span>
+                    </div>
+                </div>
+
+                <!-- QR CODE AREA -->
+                <div class="qr-container">
+                    <div class="qr-box">
+                        <!-- Visual vector SVG representing high-tech QR code -->
+                        <svg width="150" height="150" viewBox="0 0 150 150" id="ticketQrCode" class="qr-svg">
+                            <!-- Background -->
+                            <rect width="150" height="150" fill="transparent"/>
+                            <!-- Corners -->
+                            <rect x="10" y="10" width="30" height="30" fill="none" stroke="#4f46e5" stroke-width="4"/>
+                            <rect x="18" y="18" width="14" height="14" fill="#4f46e5"/>
+                            <rect x="110" y="10" width="30" height="30" fill="none" stroke="#4f46e5" stroke-width="4"/>
+                            <rect x="118" y="18" width="14" height="14" fill="#4f46e5"/>
+                            <rect x="10" y="110" width="30" height="30" fill="none" stroke="#4f46e5" stroke-width="4"/>
+                            <rect x="18" y="118" width="14" height="14" fill="#4f46e5"/>
+                            <!-- Inner Grid Mock Data representing binary patterns -->
+                            <rect x="50" y="20" width="10" height="20" fill="#4f46e5"/>
+                            <rect x="70" y="10" width="20" height="10" fill="#4f46e5"/>
+                            <rect x="50" y="50" width="20" height="20" fill="#4f46e5"/>
+                            <rect x="80" y="50" width="10" height="10" fill="#4f46e5"/>
+                            <rect x="20" y="50" width="20" height="10" fill="#4f46e5"/>
+                            <rect x="10" y="80" width="20" height="20" fill="#4f46e5"/>
+                            <rect x="50" y="80" width="30" height="10" fill="#4f46e5"/>
+                            <rect x="40" y="100" width="10" height="20" fill="#4f46e5"/>
+                            <rect x="60" y="110" width="20" height="30" fill="#4f46e5"/>
+                            <rect x="90" y="80" width="20" height="20" fill="#4f46e5"/>
+                            <rect x="90" y="110" width="40" height="10" fill="#4f46e5"/>
+                            <rect x="120" y="50" width="20" height="30" fill="#4f46e5"/>
+                            <rect x="100" y="30" width="10" height="10" fill="#4f46e5"/>
+                        </svg>
+                        <div class="qr-scanner-line"></div>
+                    </div>
+                    <span class="qr-text">PRESENT QR OR PLATE AT BUILDING GATE</span>
+                </div>
+
+                <div class="ticket-actions">
+                    <button class="btn btn-primary btn-block btn-ticket-glow" onclick="closeTicketModal()">
+                        <i class="fa-solid fa-house-chimney"></i> RETURN TO MAIN
+                    </button>
+                    <button class="btn btn-danger btn-block btn-secondary-glow margin-top-xs" id="btnCancelRes" onclick="triggerCancelFromTicket()">
+                        <i class="fa-solid fa-trash-can"></i> CANCEL RESERVATION
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sound Effects for interactive experience (synthesized or simulated via browser audio api) -->
+    <script>
+        // Web Audio API Synth to play futuristic HUD sounds!
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playBeep(type) {
+            try {
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                if (type === 'click') {
+                    osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.08);
+                    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.08);
+                } else if (type === 'success') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                    osc.frequency.setValueAtTime(900, audioCtx.currentTime + 0.1);
+                    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.25);
+                } else if (type === 'error') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(250, audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(150, audioCtx.currentTime + 0.15);
+                    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.15);
+                } else if (type === 'hud') {
+                    osc.frequency.setValueAtTime(1500, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.02, audioCtx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.05);
+                }
+            } catch (e) {
+                // Fail-safe if Web Audio blocked
+            }
+        }
+    </script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+Let's get this prototype locked in and running. With just the ESP32-CAM (in its MB base) and 
+your laptop, we are going to use the Software Simulation Setup. Your laptop will act as the 
+master brain, grabbing the video feed to read the license plates while virtually managing the 
+parking slots in code. 
+Here is the exact two-step process to build the code for your two devices right now. 
+Part 1: The ESP32-CAM Code (The IP Camera) 
+You do not need to write a single line of custom C++ for the camera. We are going to use the 
+official, pre-built web server code. 
+1.​ Snap the ESP32-CAM into the black MB base and plug it into your laptop. 
+2.​ Open the Arduino IDE. 
+3.​ Go to File > Examples > ESP32 > Camera > CameraWebServer. 
+4.​ In the code that opens, look near the top for the Wi-Fi credentials:​
+const char* ssid = "REPLACE_WITH_YOUR_WIFI_NAME";​
+const char* password = "REPLACE_WITH_YOUR_WIFI_PASSWORD";​
+ 
+5.​ Select your board (AI Thinker ESP32-CAM) and the correct COM port, then hit Upload. 
+6.​ Once it says "Done Uploading," open the Serial Monitor (set baud rate to 115200), press 
+the RST button on the camera base, and copy the IP address it prints out (e.g., 
+http://192.168.43.15). 
+You can now unplug the camera from your laptop, plug it into a power bank, and set it at your 
+physical model's gate! 
+Part 2: The Laptop ALPR Code (Python) 
+On your laptop, open your terminal and install the required computer vision and OCR tools: pip 
+install opencv-python pytesseract 
+(Note: You must also download and install the Tesseract-OCR software for Windows/Mac to 
+make the text reading work). 
+Here is the complete Python script. It grabs the video, reads the text to check for Gujarat (GJ) or 
+Maharashtra (MH) plates, and manages the virtual building slots. While this prototype uses 
+Python for rapid deployment, the logic sets a perfect foundation for eventually upgrading to an 
+advanced Java architecture using JDBC to store these entry logs permanently in a real 
+database. 
+import cv2​
+import pytesseract​
+import re​
+​
+# --- CONFIGURATION ---​
+# Replace with the IP address printed in your Arduino Serial Monitor​
+ESP32_CAM_URL = 'http://192.168.43.15:81/stream' ​
+​
+# Point this to where you installed Tesseract on your computer​
+# Example for Windows:​
+pytesseract.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'​
+​
+# --- VIRTUAL FLOOR MANAGER ---​
+
+building_A_slots = 5​
+building_B_slots = 5​
+​
+def assign_parking(state_tag, plate_text):​
+    global building_A_slots, building_B_slots​
+    ​
+    if building_A_slots == 0 and building_B_slots == 0:​
+        print("\n❌ PARKING FULL! Cannot admit vehicle.")​
+        return​
+​
+    # Assign to the building with the most space​
+    assigned_building = ""​
+    if building_A_slots >= building_B_slots:​
+        building_A_slots -= 1​
+        assigned_building = "Building A"​
+    else:​
+        building_B_slots -= 1​
+        assigned_building = "Building B"​
+        ​
+    print(f"\n✅ ACCESS GRANTED!")​
+    print(f"State: {state_tag} | Plate: {plate_text}")​
+    print(f"👉 Assigned to: {assigned_building}")​
+    print(f"📊 Status -> Bldg A: {building_A_slots} left | Bldg B: {building_B_slots} left")​
+​
+def process_plate(text):​
+    # Clean up text to keep only uppercase letters and numbers​
+    text = re.sub(r'[^A-Z0-9]', '', text.upper())​
+    ​
+    if "GJ" in text:​
+        assign_parking("Gujarat (Local)", text)​
+    elif "MH" in text:​
+        assign_parking("Maharashtra (Out-of-State)", text)​
+    else:​
+        # Ignore random noise or unreadable text​
+        pass​
+​
+# --- MAIN VIDEO LOOP ---​
+print("Connecting to ESP32-CAM...")​
+cap = cv2.VideoCapture(ESP32_CAM_URL)​
+​
+if not cap.isOpened():​
+    print("Failed to connect. Check the IP address and ensure the camera has power!")​
+    exit()​
+​
+print("Camera active! Controls:")​
+print("[ c ] - Scan a license plate")​
+print("[ x ] - Simulate a car leaving a slot")​
+print("[ q ] - Quit")​
+
+​
+while True:​
+    ret, frame = cap.read()​
+    if not ret:​
+        print("Stream dropped.")​
+        break​
+​
+    cv2.imshow("Main Gate ALPR", frame)​
+    key = cv2.waitKey(1) & 0xFF​
+​
+    if key == ord('c'):​
+        print("\n📷 Scanning plate...")​
+        # Convert to grayscale and apply threshold to make text pop for the OCR​
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)​
+        _, thresh = cv2.threshold(gray, 120, 255, cv2.THRESH_BINARY)​
+        ​
+        extracted_text = pytesseract.image_to_string(thresh)​
+        process_plate(extracted_text)​
+        ​
+    elif key == ord('x'):​
+        # Simulate a car exiting the facility​
+        if building_A_slots < 5:​
+            building_A_slots += 1​
+            print("\n🚗 Car left Building A.")​
+        elif building_B_slots < 5:​
+            building_B_slots += 1​
+            print("\n🚗 Car left Building B.")​
+        print(f"📊 Status -> Bldg A: {building_A_slots} left | Bldg B: {building_B_slots} left")​
+​
+    elif key == ord('q'):​
+        break​
+​
+cap.release()​
+cv2.destroyAllWindows()​
+ 
+Hold a printed toy license plate up to the camera and press c. The AI will read the frame, 
+identify the state, and automatically decrement your virtual slot counters in the terminal! Later, 
+you can easily wire this up to an MQTT broker to broadcast the live data to a web dashboard. 

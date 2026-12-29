@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+# SmartPark AI - Native Linux Driver App Executable Entry Point (ELF/Posix)
+
+import sys
+import os
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, BASE_DIR)
+
+from Views.main_window import LinuxMainWindow
+
+def main():
+    app = LinuxMainWindow()
+    app.mainloop()
+
+if __name__ == "__main__":
+    main()

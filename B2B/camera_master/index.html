@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP32 Camera Hardware Master</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: #f8fafc;
+            color: #334155;
+            font-family: 'Outfit', sans-serif;
+            font-size: 13px;
+            overflow-y: auto;
+            min-height: 100vh;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+
+        .master-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-bottom: 2px solid #4f46e5;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 20px rgba(79, 70, 229, 0.06);
+        }
+        .master-header h1 {
+            font-size: 16px;
+            color: #0f172a;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+        .master-header .chip {
+            background: rgba(79, 70, 229, 0.08);
+            border: 1px solid rgba(79, 70, 229, 0.2);
+            color: #4f46e5;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 20px 15px;
+        }
+
+        /* Collapsible Sections */
+        .section {
+            margin-bottom: 12px;
+            border: 1px solid rgba(15, 23, 42, 0.06);
+            border-radius: 8px;
+            overflow: hidden;
+            background: #ffffff;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.02);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .section:hover {
+            border-color: rgba(79, 70, 229, 0.25);
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.05);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px;
+            cursor: pointer;
+            background: linear-gradient(90deg, #f8fafc, #ffffff);
+            user-select: none;
+            transition: background 0.2s;
+        }
+        .section-header:hover { background: #f1f5f9; }
+        .section-header h3 {
+            color: #4f46e5;
+            font-size: 13px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+        .section-header .arrow {
+            color: #4f46e5;
+            font-size: 16px;
+            transition: transform 0.3s;
+        }
+        .section.collapsed .arrow { transform: rotate(-90deg); }
+        .section.collapsed .section-body { display: none; }
+
+        .section-body {
+            padding: 12px 18px 18px;
+        }
+
+        /* Control Rows */
+        .ctrl-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(15, 23, 42, 0.04);
+        }
+        .ctrl-row:last-child { border-bottom: none; }
+
+        .ctrl-label {
+            flex: 1;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .ctrl-input {
+            flex: 1.5;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            height: 5px;
+            cursor: pointer;
+            accent-color: #4f46e5;
+            background: #cbd5e1;
+            border-radius: 4px;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px; height: 14px;
+            background: #4f46e5;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 6px rgba(79, 70, 229, 0.3);
+            border: 2px solid #ffffff;
+        }
+
+        .val-badge {
+            min-width: 38px;
+            text-align: center;
+            color: #4f46e5;
+            background: rgba(79, 70, 229, 0.08);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        select {
+            width: 100%;
+            padding: 6px 10px;
+            background: #f8fafc;
+            color: #0f172a;
+            border: 1px solid rgba(79, 70, 229, 0.15);
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        select:hover { border-color: #4f46e5; }
+        select:focus { outline: none; border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+
+        /* Toggle Switch */
+        .toggle-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .toggle {
+            position: relative;
+            width: 38px; height: 20px;
+            cursor: pointer;
+        }
+        .toggle input { opacity: 0; width: 0; height: 0; }
+        .toggle .slider {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: #cbd5e1;
+            border-radius: 20px;
+            border: 1px solid rgba(15, 23, 42, 0.05);
+            transition: 0.3s;
+        }
+        .toggle .slider:before {
+            content: "";
+            position: absolute;
+            height: 14px; width: 14px;
+            left: 2px; bottom: 2px;
+            background: #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+            transition: 0.3s;
+        }
+        .toggle input:checked + .slider {
+            background: rgba(79, 70, 229, 0.15);
+            border-color: #4f46e5;
+        }
+        .toggle input:checked + .slider:before {
+            transform: translateX(18px);
+            background: #4f46e5;
+            box-shadow: 0 0 8px rgba(79, 70, 229, 0.4);
+        }
+        .toggle-label {
+            font-size: 11px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            position: sticky;
+            bottom: 0;
+            background: linear-gradient(135deg, #ffffff, #f8fafc);
+            border-top: 1px solid rgba(15, 23, 42, 0.06);
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 100;
+            box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.03);
+        }
+        .status-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: #94a3b8;
+            animation: pulse 2s infinite;
+        }
+        .status-dot.error { background: #ef4444; animation: none; }
+        .status-dot.ok { background: #10b981; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        .status-text {
+            font-size: 11px;
+            color: #475569;
+            flex: 1;
+            font-weight: 500;
+        }
+        .cmd-count {
+            font-size: 11px;
+            color: #4f46e5;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: bold;
+        }
+
+        /* LED slider special */
+        .led-preview {
+            width: 12px; height: 12px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            transition: 0.3s;
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="master-header">
+    <h1>⚙ Camera Hardware Master</h1>
+    <span class="chip">OV3660 / ESP32-CAM</span>
+</div>
+
+<div class="container">
+
+    <!-- LIVE STREAM PREVIEW -->
+    <div class="section" id="sec-preview">
+        <div class="section-header" onclick="toggleSection('sec-preview')">
+            <h3>📹 Live Stream Preview</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="section-body" style="padding: 0; overflow: hidden; border-radius: 0 0 8px 8px;">
+            <div style="position: relative; width: 100%; background: #0f172a;">
+                <img id="liveStreamPreview"
+                     src="/video_feed"
+                     alt="ESP32-CAM Live Stream"
+                     style="width: 100%; display: block; object-fit: contain; max-height: 420px;"
+                     onerror="this.style.display='none'; document.getElementById('streamFallback').style.display='flex';">
+                <div id="streamFallback" style="display: none; width: 100%; height: 200px; align-items: center; justify-content: center; flex-direction: column; gap: 8px; background: #f1f5f9; color: #64748b;">
+                    <span style="font-size: 28px;">📡</span>
+                    <span style="font-size: 12px; font-weight: 600;">Stream unavailable — check ESP32 connection</span>
+                    <button onclick="retryStream()" style="margin-top: 4px; padding: 4px 14px; font-size: 11px; font-weight: 700; font-family: inherit; background: rgba(79,70,229,0.08); border: 1px solid rgba(79,70,229,0.2); color: #4f46e5; border-radius: 6px; cursor: pointer;">Retry</button>
+                </div>
+                <div style="position: absolute; top: 8px; left: 10px; background: rgba(0,0,0,0.6); color: #ef4444; font-size: 9px; font-weight: 700; font-family: 'JetBrains Mono', monospace; padding: 2px 8px; border-radius: 4px; display: flex; align-items: center; gap: 4px;">
+                    <span style="width: 6px; height: 6px; background: #ef4444; border-radius: 50%; animation: pulse 1s infinite;"></span> LIVE
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION: Resolution & Quality -->
+    <div class="section" id="sec-resolution">
+        <div class="section-header" onclick="toggleSection('sec-resolution')">
+            <h3>📐 Resolution & Quality</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="section-body">
+            <div class="ctrl-row">
+                <span class="ctrl-label">Resolution</span>
+                <div class="ctrl-input">
+                    <select onchange="send('framesize', this.value)">
+                        <option value="13">UXGA (1600x1200)</option>
+                        <option value="12">SXGA (1280x1024)</option>
+                        <option value="10">XGA (1024x768)</option>
+                        <option value="9">SVGA (800x600)</option>
+                        <option value="8" selected>VGA (640x480)</option>
+                        <option value="7">HVGA (480x320)</option>
+                        <option value="6">CIF (400x296)</option>
+                        <option value="5">QVGA (320x240)</option>
+                        <option value="4">240x240</option>
+                        <option value="3">QQVGA (160x120)</option>
+                        <option value="1">96x96</option>
+                    </select>
+                </div>
+            </div>
+            <div class="ctrl-row">
+                <span class="ctrl-label">JPEG Quality</span>
+                <div class="ctrl-input">
+                    <input type="range" min="4" max="63" value="10" oninput="this.nextElementSibling.innerText=this.value" onchange="send('quality',this.value)">
+                    <span class="val-badge">10</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION: Image Adjustments -->
+    <div class="section" id="sec-image">
+        <div class="section-header" onclick="toggleSection('sec-image')">
+            <h3>🎨 Image Adjustments</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="section-body">
+            <div class="ctrl-row">
+                <span class="ctrl-label">Brightness</span>
+                <div class="ctrl-input">
+                    <input type="range" min="-2" max="2" value="0" oninput="this.nextElementSibling.innerText=this.value" onchange="send('brightness',this.value)">
+                    <span class="val-badge">0</span>
+                </div>
+            </div>
+            <div class="ctrl-row">
+                <span class="ctrl-label">Contrast</span>
+                <div class="ctrl-input">
+                    <input type="range" min="-2" max="2" value="0" oninput="this.nextElementSibling.innerText=this.value" onchange="send('contrast',this.value)">
+                    <span class="val-badge">0</span>
+                </div>
+            </div>
+            <div class="ctrl-row">
+                <span class="ctrl-label">Saturation</span>
+                <div class="ctrl-input">
+                    <input type="range" min="-2" max="2" value="0" oninput="this.nextElementSibling.innerText=this.value" onchange="send('saturation',this.value)">
+                    <span class="val-badge">0</span>
+                </div>
+            </div>
+            <div class="ctrl-row">
+                <span class="ctrl-label">Sharpness</span>
+                <div class="ctrl-input">
+                    <input type="range" min="-2" max="2" value="0" oninput="this.nextElementSibling.innerText=this.value" onchange="send('sharpness',this.value)">
+                    <span class="val-badge">0</span>
+                </div>
+            </div>
+            <div class="ctrl-row">
+                <span class="ctrl-label">De-Noise</span>
+                <div class="ctrl-input">
+                    <input type="range" min="0" max="8" value="0" oninput="this.nextElementSibling.innerText=(this.value==0?'Auto':this.value)" onchange="send('denoise',this.value)">
+                    <span class="val-badge">Auto</span>
+                </div>
+            </div>
+            <div class="ctrl-row">
+                <span class="ctrl-label">Special Effect</span>
+                <div class="ctrl-input">
+                    <select onchange="send('special_effect', this.value)">
+                        <option value="0" selected>No Effect</option>
+                        <option value="1">Negative</option>
+                        <option value="2">Grayscale</option>
+                        <option value="3">Red Tint</option>
+                        <option value="4">Green Tint</option>
+                        <option value="5">Blue Tint</option>
+                        <option value="6">Sepia</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION: Exposure & Gain -->
+    <div class="section" id="sec-exposure">
+        <div class="section-header" onclick="toggleSection('sec-exposure')">
+            <h3>☀️ Exposure & Gain</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="section-body">
+            <div class="ctrl-row">
+                <span class="ctrl-label">AEC Enable</span>
+                <div class="ctrl-input">
+                    <label class="toggle"><input type="checkbox" checked onchange="send('aec',this.checked?1:0)"><span class="slider"></span></label>
+                    <span class="toggle-label">Auto Exposure</span>
+                </div>
+            </div>
+            <div class="ctrl-row">
+                <span class="ctrl-label">Exposure Level</span>
+                <div class="ctrl-input">
+                    <input type="range" min="-2" max="2" value="0" oninput="this.nextElementSibling.innerText=this.value" onchange="send('ae_level',this.value)">
+                    <span class="val-badge">0</span>
+                </div>
+            </div>
+            <div class="ctrl-row">
+                <span class="ctrl-label">AEC Value</span>
+                <div class="ctrl-input">
+                    <input type="range" min="0" max="1200" value="204" oninput="this.nextElementSibling.innerText=this.value" onchange="send('aec_value',this.value)">
+                    <span class="val-badge">204</span>
+                </div>
+            </div>
+            <div class="ctrl-row">
+                <span class="ctrl-label">AGC Enable</span>
+                <div class="ctrl-input">
+                    <label class="toggle"><input type="checkbox" checked onchange="send('agc',this.checked?1:0)"><span class="slider"></span></label>
+                    <span class="toggle-label">Auto Gain</span>
+                </div>
+            </div>
+            <div class="ctrl-row">
+                <span class="ctrl-label">Gain Ceiling</span>
+                <div class="ctrl-input">
+                    <select onchange="send('gainceiling', this.value)">
+                        <option value="0">2x</option>
+                        <option value="1">4x</option>
+                        <option value="2" selected>8x</option>
+                        <option value="3">16x</option>
+                        <option value="4">32x</option>
+                        <option value="5">64x</option>
+                        <option value="6">128x</option>
+                    </select>
+                </div>
+            </div>
+            <div class="ctrl-row">
+                <span class="ctrl-label">Night Mode</span>
+                <div class="ctrl-input">
+                    <label class="toggle"><input type="checkbox" onchange="send('night_mode',this.checked?1:0)"><span class="slider"></span></label>
+                    <span class="toggle-label">Low-Light Boost</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION: White Balance -->
+    <div class="section collapsed" id="sec-awb">
+        <div class="section-header" onclick="toggleSection('sec-awb')">
+            <h3>🌡️ White Balance</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="section-body">
+            <div class="ctrl-row">
+                <span class="ctrl-label">AWB Enable</span>
+                <div class="ctrl-input">
+                    <label class="toggle"><input type="checkbox" checked onchange="send('awb',this.checked?1:0)"><span class="slider"></span></label>
+                    <span class="toggle-label">Auto White Balance</span>
+                </div>
+            </div>
+            <div class="ctrl-row">
+                <span class="ctrl-label">AWB Gain</span>
+                <div class="ctrl-input">
+                    <label class="toggle"><input type="checkbox" checked onchange="send('awb_gain',this.checked?1:0)"><span class="slider"></span></label>
+                    <span class="toggle-label">Gain Control</span>
+                </div>
+            </div>
+            <div class="ctrl-row">
+                <span class="ctrl-label">WB Mode</span>
+                <div class="ctrl-input">
+                    <select onchange="send('wb_mode', this.value)">
+                        <option value="0" selected>Auto</option>
+                        <option value="1">Sunny</option>
+                        <option value="2">Cloudy</option>
+                        <option value="3">Office</option>
+                        <option value="4">Home</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION: Lens & Orientation -->
+    <div class="section collapsed" id="sec-lens">
+        <div class="section-header" onclick="toggleSection('sec-lens')">
+            <h3>🔍 Lens & Orientation</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="section-body">
+            <div class="ctrl-row">
+                <span class="ctrl-label">H-Mirror</span>
+                <div class="ctrl-input">
+                    <label class="toggle"><input type="checkbox" onchange="send('hmirror',this.checked?1:0)"><span class="slider"></span></label>
+                    <span class="toggle-label">Horizontal Flip</span>
+                </div>
+            </div>
+            <div class="ctrl-row">
+                <span class="ctrl-label">V-Flip</span>
+                <div class="ctrl-input">
+                    <label class="toggle"><input type="checkbox" onchange="send('vflip',this.checked?1:0)"><span class="slider"></span></label>
+                    <span class="toggle-label">Vertical Flip</span>
+                </div>
+            </div>
+            <div class="ctrl-row">
+                <span class="ctrl-label">Lens Correction</span>
+                <div class="ctrl-input">
+                    <label class="toggle"><input type="checkbox" checked onchange="send('lenc',this.checked?1:0)"><span class="slider"></span></label>
+                    <span class="toggle-label">Barrel Distortion Fix</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION: Pixel Correction -->
+    <div class="section collapsed" id="sec-pixel">
+        <div class="section-header" onclick="toggleSection('sec-pixel')">
+            <h3>🧹 Pixel Correction</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="section-body">
+            <div class="ctrl-row">
+                <span class="ctrl-label">BPC</span>
+                <div class="ctrl-input">
+                    <label class="toggle"><input type="checkbox" onchange="send('bpc',this.checked?1:0)"><span class="slider"></span></label>
+                    <span class="toggle-label">Black Pixel Correction</span>
+                </div>
+            </div>
+            <div class="ctrl-row">
+                <span class="ctrl-label">WPC</span>
+                <div class="ctrl-input">
+                    <label class="toggle"><input type="checkbox" checked onchange="send('wpc',this.checked?1:0)"><span class="slider"></span></label>
+                    <span class="toggle-label">White Pixel Correction</span>
+                </div>
+            </div>
+            <div class="ctrl-row">
+                <span class="ctrl-label">GMA</span>
+                <div class="ctrl-input">
+                    <label class="toggle"><input type="checkbox" checked onchange="send('raw_gma',this.checked?1:0)"><span class="slider"></span></label>
+                    <span class="toggle-label">Gamma Correction</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION: Diagnostics -->
+    <div class="section collapsed" id="sec-diag">
+        <div class="section-header" onclick="toggleSection('sec-diag')">
+            <h3>🧪 Diagnostics & Debug</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="section-body">
+            <div class="ctrl-row">
+                <span class="ctrl-label">Color Bar</span>
+                <div class="ctrl-input">
+                    <label class="toggle"><input type="checkbox" onchange="send('colorbar',this.checked?1:0)"><span class="slider"></span></label>
+                    <span class="toggle-label">SMPTE Test Pattern</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION: LED -->
+    <div class="section collapsed" id="sec-led">
+        <div class="section-header" onclick="toggleSection('sec-led')">
+            <h3>💡 LED Flashlight</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="section-body">
+            <div class="ctrl-row">
+                <span class="ctrl-label">LED Intensity</span>
+                <div class="ctrl-input">
+                    <input type="range" min="0" max="255" value="0" oninput="updateLED(this.value)" onchange="send('led_intensity',this.value)">
+                    <span class="val-badge" id="led-val">0</span>
+                    <span class="led-preview" id="led-dot"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div><!-- /container -->
+
+<!-- Sticky Status Bar -->
+<div class="status-bar">
+    <span class="status-dot" id="status-dot"></span>
+    <span class="status-text" id="status-text">System ready. Waiting for input.</span>
+    <span class="cmd-count" id="cmd-count">0 cmds sent</span>
+</div>
+
+<script>
+    let cmdCount = 0;
+
+    function toggleSection(id) {
+        document.getElementById(id).classList.toggle('collapsed');
+    }
+
+    function retryStream() {
+        const img = document.getElementById('liveStreamPreview');
+        const fallback = document.getElementById('streamFallback');
+        img.style.display = 'block';
+        fallback.style.display = 'none';
+        // Append timestamp to bust cache and force reconnect
+        img.src = '/video_feed?t=' + Date.now();
+    }
+
+    function updateLED(val) {
+        document.getElementById('led-val').innerText = val;
+        const dot = document.getElementById('led-dot');
+        const brightness = val / 255;
+        dot.style.background = `rgba(255, 255, 200, ${brightness})`;
+        dot.style.boxShadow = brightness > 0.1 ? `0 0 ${brightness * 12}px rgba(255, 255, 200, ${brightness})` : 'none';
+    }
+
+    function send(variable, value) {
+        const dotEl = document.getElementById('status-dot');
+        const textEl = document.getElementById('status-text');
+        const countEl = document.getElementById('cmd-count');
+
+        dotEl.className = 'status-dot';
+        textEl.style.color = '#64748b';
+        textEl.innerText = `Sending ${variable} = ${value} to ESP32...`;
+
+        fetch(`/api/camera/control?var=${variable}&val=${value}`)
+            .then(r => r.json())
+            .then(data => {
+                cmdCount++;
+                countEl.innerText = `${cmdCount} cmd${cmdCount !== 1 ? 's' : ''} sent`;
+                if (data.success) {
+                    dotEl.className = 'status-dot ok';
+                    textEl.style.color = '#059669';
+                    textEl.innerText = `✓ ${variable} updated to ${value}`;
+                } else {
+                    dotEl.className = 'status-dot error';
+                    textEl.style.color = '#dc2626';
+                    textEl.innerText = `✗ ${data.error}`;
+                }
+                setTimeout(() => { dotEl.className = 'status-dot'; }, 3000);
+            })
+            .catch(() => {
+                dotEl.className = 'status-dot error';
+                textEl.style.color = '#dc2626';
+                textEl.innerText = '✗ Network failure: Flask proxy unreachable.';
+            });
+    }
+</script>
+
+</body>
+</html>
