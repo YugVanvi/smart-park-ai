@@ -1,42 +1,69 @@
 <div align="center">
 
-# 🚗 SmartPark AI
+<img src="assets/banner.svg" alt="SmartPark AI — IoT + Edge AI Parking Suite" width="100%" />
 
-**IoT-Driven Smart Parking Management with Real-Time Edge ALPR & AI Super-Resolution**
+<br />
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Flask](https://img.shields.io/badge/Flask-REST%20API-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-EDSR%204x%20SR-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
-[![OpenCV](https://img.shields.io/badge/OpenCV-Computer%20Vision-5C3EE8?logo=opencv&logoColor=white)](https://opencv.org/)
-[![Tesseract](https://img.shields.io/badge/OCR-Tesseract%20PSM%204-4285F4)](https://github.com/tesseract-ocr/tesseract)
-[![SQLite](https://img.shields.io/badge/Database-SQLite%203-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![CI Checks](https://github.com/YugVanvi/smart-park-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/YugVanvi/smart-park-ai/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![Flask](https://img.shields.io/badge/Flask-REST%20API-0F172A?style=flat-square&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-EDSR%204x%20SR-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![OpenCV](https://img.shields.io/badge/OpenCV-Vision-5C3EE8?style=flat-square&logo=opencv&logoColor=white)](https://opencv.org/)
+[![SQLite](https://img.shields.io/badge/SQLite-3-003B57?style=flat-square&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![GitHub stars](https://img.shields.io/github/stars/YugVanvi/smart-park-ai?style=flat-square&color=22d3ee)](https://github.com/YugVanvi/smart-park-ai/stargazers)
+[![Last commit](https://img.shields.io/github/last-commit/YugVanvi/smart-park-ai?style=flat-square&color=10b981)](https://github.com/YugVanvi/smart-park-ai/commits/main)
 
-*A decoupled, dual-sided platform connecting everyday drivers (C2B) and facility operators (B2B) through automated ESP32-CAM license plate recognition, deep-learning upscaling, and live slot routing.*
-
-[Features](#-key-features) • [Architecture](#-system-architecture) • [Quick Start](#-quick-start) • [API Reference](#-rest-api-reference) • [Project Structure](#-project-structure)
+<p>
+  <a href="#-highlights"><b>Highlights</b></a> •
+  <a href="#-alpr-pipeline"><b>ALPR Pipeline</b></a> •
+  <a href="#-system-architecture"><b>Architecture</b></a> •
+  <a href="#-quick-start"><b>Quick Start</b></a> •
+  <a href="#-rest-api-reference"><b>API</b></a> •
+  <a href="#-b2b--c2b-ecosystem"><b>Ecosystem</b></a>
+</p>
 
 </div>
 
 ---
 
-## ✨ Key Features
+<p align="center">
+  <img src="assets/smartpark-showcase.jpg" alt="SmartPark AI automated edge camera scanning a vehicle at a smart parking barrier gate" width="100%" />
+  <br />
+  <sub><em>Concept visual: Edge ESP32-CAM gate scanning an arriving vehicle for autonomous slot routing and real-time bay illumination.</em></sub>
+</p>
 
-- **Autonomous Edge ALPR (`alpr_system.py`)**
-  - Connects to an **ESP32-CAM** MJPEG stream (via Flask proxy `/video_feed`).
-  - Uses OpenCV background subtraction (`cv2.accumulateWeighted`) with a configurable contour threshold (`10,000 px`) and `8 s` cooldown to automatically detect arriving vehicles.
-  - Supports manual gate testing controls right from the OpenCV window: `c` (scan plate), `x` (release slot), `q` (quit).
-- **Just-In-Time (JIT) 4× AI Super-Resolution (`alpr_engine/upscaler.py`)**
-  - Runs the PyTorch **EDSR** neural network (`eugenesiow/edsr-base`, 4× scale) on trigger only, with automatic **CUDA → CPU** fallback and bicubic fallback if model loading fails.
-- **Smart OCR & Plate Auto-Correction (`alpr_engine/ocr.py`)**
-  - Preprocesses frames with grayscale conversion, 3×3 Gaussian blur, OTSU binarization, and 640×480 resizing.
-  - Runs Tesseract (`--psm 4`) with Indian plate regex parsing and common OCR misread auto-correction (`O/Q/D → 0`, `Z → 2`, `I/L → 1`, `S → 5`, `B → 8`).
-- **Virtual Floor Manager & Dynamic Routing (`app.py`)**
-  - **Pre-booked vehicles** are matched and routed straight to their reserved VIP slot.
-  - **Walk-ins** are routed by state prefix: `GJ` → Building A (Local Hub), `MH`/`RJ` → Building B (Highway Transit Hub), general/other → Building C (City Plaza), enforcing vehicle size constraints (`S`, `M`, `L`).
-- **Zero-Data-Loss Persistence (`smartpark.db`)**
-  - SQLite 3 key-value store persisting `PARKING_SLOTS`, `RESERVATIONS`, `SYSTEM_LOGS` (rolling 100 entries), and `TOTAL_REVENUE` automatically via `load_state_from_db()` and `save_state_to_db()`.
-- **Multi-Portal Web UI + C2B/B2B Client Ecosystem**
-  - Unified Flask backend serving **Gateway** (`/`), **Driver Booking Portal** (`/consumer`), **Operator Command Deck** (`/admin`), and **Camera Master Console** (`/camera-master`), alongside modular B2B operator tooling and 9 C2B client target blueprints (Android, iOS, Windows, Linux, AR, VR, Android Auto, Web, Smartwatch).
+## 🌟 Highlights
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🎥 Autonomous Edge ALPR</h3>
+      Streams live MJPEG video from an <b>ESP32-CAM</b> via the Flask proxy (<code>/video_feed</code>). OpenCV background subtraction (<code>cv2.accumulateWeighted</code>) automatically detects arriving vehicles with a <code>10,000 px</code> threshold and <code>8 s</code> cooldown—plus instant keyboard overrides (<code>c</code> scan, <code>x</code> exit, <code>q</code> quit).
+    </td>
+    <td width="50%" valign="top">
+      <h3>🧠 JIT 4× AI Super-Resolution</h3>
+      To keep thermals low, the PyTorch <b>EDSR</b> neural network (<code>eugenesiow/edsr-base</code>) runs on-demand when motion triggers. Automatically falls back from <b>CUDA GPU → CPU → bicubic resize</b> so it runs anywhere reliably.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🔤 Smart OCR &amp; Auto-Correction</h3>
+      Applies grayscale conversion, <code>3×3</code> Gaussian blur, OTSU binarization, and <code>640×480</code> resizing before running <b>Tesseract (<code>--psm 4</code>)</b>. Indian plate regex matching heals common misreads (<code>O/Q/D → 0</code>, <code>Z → 2</code>, <code>I/L → 1</code>, <code>S → 5</code>, <code>B → 8</code>).
+    </td>
+    <td width="50%" valign="top">
+      <h3>🗄️ Zero-Data-Loss Routing &amp; Storage</h3>
+      Routes pre-booked drivers straight to VIP slots and walk-ins by state code (<code>GJ → Bldg A</code>, <code>MH/RJ → Bldg B</code>, general → <code>Bldg C</code>) with size checks (<code>S/M/L</code>). All state persists atomically in SQLite 3 (<code>smartpark.db</code>).
+    </td>
+  </tr>
+</table>
+
+---
+
+## ⚡ ALPR Pipeline
+
+<p align="center">
+  <img src="assets/pipeline.svg" alt="SmartPark AI 4-Stage ALPR Pipeline: Motion Trigger, 4x EDSR Upscale, OCR & Correction, Smart Routing" width="100%" />
+</p>
 
 ---
 
@@ -44,34 +71,34 @@
 
 ```mermaid
 flowchart LR
-    CAM["ESP32-CAM Gate Stream<br/>(MJPEG :81/stream)"] --> PROXY["Flask Stream Proxy<br/>/video_feed"]
-    PROXY --> ALPR["ALPR Engine (alpr_system.py)<br/>Motion → 4x EDSR SR → Tesseract OCR"]
-    ALPR -->|"POST /api/alpr/detect"| SERVER["Flask Core Server (app.py)<br/>Virtual Floor Manager + REST API"]
-    SERVER <--> DB[("SQLite Store<br/>smartpark.db")]
-    SERVER --> C2B["Driver Portal<br/>/consumer & C2B Clients"]
-    SERVER --> B2B["Operator Deck<br/>/admin & /camera-master"]
+    CAM["📷 ESP32-CAM<br/>MJPEG :81/stream"] --> PROXY["🌐 Flask Proxy<br/>/video_feed"]
+    PROXY --> ALPR["⚙️ ALPR Engine<br/>alpr_system.py"]
+    ALPR -->|"POST /api/alpr/detect"| SERVER["🧠 Flask Core Server<br/>app.py"]
+    SERVER <--> DB[("🗄️ SQLite 3<br/>smartpark.db")]
+    SERVER --> C2B["🚗 Driver Portal<br/>/consumer & C2B Apps"]
+    SERVER --> B2B["🏢 Operator Deck<br/>/admin & /camera-master"]
 ```
 
-### Parking Hubs (Default Template — [`config/default_parking_slots.json`](config/default_parking_slots.json))
+### 🏢 Parking Hubs & Routing Rules
 
-| Hub | Name | Preference | Slots | Sizes |
-| :--- | :--- | :--- | :---: | :--- |
-| **Building A** | SmartPark Hub Alpha | Local (`GJ`) | 15 | 5× S, 5× M, 5× L |
-| **Building B** | SmartPark Hub Beta | Highway (`MH` / `RJ`) | 15 | 5× S, 5× M, 5× L |
-| **Building C** | SmartPark Plaza | General Access | 10 | 3× S, 4× M, 3× L |
+| Hub | Facility | Preferred Plates | Total Slots | Size Distribution |
+| :--- | :--- | :---: | :---: | :--- |
+| **Building A** | SmartPark Hub Alpha | `GJ` (Local) | **15** | `5× S` · `5× M` · `5× L` |
+| **Building B** | SmartPark Hub Beta | `MH` / `RJ` (Highway) | **15** | `5× S` · `5× M` · `5× L` |
+| **Building C** | SmartPark Plaza | General Access | **10** | `3× S` · `4× M` · `3× L` |
+
+*(Defined in [`config/default_parking_slots.json`](config/default_parking_slots.json))*
 
 ---
 
 ## 🚀 Quick Start
 
 ### Prerequisites
-- **Python 3.10+** (CUDA GPU optional — falls back to CPU automatically)
-- **Tesseract OCR**
-  - Windows default path: `C:\Program Files\Tesseract-OCR\tesseract.exe`
-  - Linux: install via your package manager (`sudo apt install tesseract-ocr`)
-- *(Optional)* **ESP32-CAM** streaming MJPEG on your local Wi-Fi network
+- **Python 3.10+** *(CUDA GPU optional — auto-fallback to CPU)*
+- **Tesseract OCR** — Windows default: `C:\Program Files\Tesseract-OCR\tesseract.exe` · Linux: `sudo apt install tesseract-ocr`
+- *(Optional)* **ESP32-CAM** streaming MJPEG over local Wi-Fi
 
-### 1. Clone & Install Dependencies
+### 1. Clone & Set Up Environment
 
 ```bash
 git clone https://github.com/YugVanvi/smart-park-ai.git
@@ -79,26 +106,73 @@ cd smart-park-ai
 python -m venv .venv
 ```
 
-Activate the virtual environment:
-
+Activate your virtual environment:
 - **Windows (PowerShell):** `.venv\Scripts\Activate.ps1`
 - **Linux / macOS:** `source .venv/bin/activate`
 
-Install packages:
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 pip install flask pillow super-image
 ```
 
-### 2. Configure Settings (Optional)
+### 2. Launch SmartPark AI
 
-Edit [`config/settings.json`](config/settings.json) to match your local environment:
+| Mode | Command |
+| :--- | :--- |
+| **One-click (Windows)** | Double-click [`bootup.bat`](bootup.bat) to start the server, ALPR engine, and all web portals |
+| **Manual — Terminal 1** | `python app.py` |
+| **Manual — Terminal 2** | `python -u alpr_system.py` |
+
+### 3. Open the Web Portals
+
+| Portal | URL | Role |
+| :--- | :--- | :--- |
+| **Central Gateway** | `http://127.0.0.1:5000/` | Unified landing hub |
+| **Driver Booking Portal** | `http://127.0.0.1:5000/consumer` | Live bay availability, booking & QR passes |
+| **Operator Command Deck** | `http://127.0.0.1:5000/admin` | Occupancy, revenue, logs & overrides |
+| **Camera Master Console** | `http://127.0.0.1:5000/camera-master` | ESP32-CAM IP & live stream diagnostics |
+
+---
+
+## 📡 REST API Reference
+
+<details>
+<summary><b>Click to expand all 12 Flask endpoints</b></summary>
+
+<br />
+
+| Method | Endpoint | Description |
+| :---: | :--- | :--- |
+| `GET` | `/api/status` | Full parking status across Buildings A, B, and C |
+| `GET` | `/api/slots/<building_id>` | Slot list for a specific hub (`A`, `B`, or `C`) |
+| `POST` | `/api/reserve` | Reserve a parking slot (returns `RES-xxxxxx`) |
+| `POST` | `/api/cancel` | Cancel an active reservation |
+| `POST` | `/api/release-slot` | Release an occupied slot on vehicle exit |
+| `POST` | `/api/alpr/detect` | Submit a detected plate for routing & assignment |
+| `GET` | `/video_feed` | Proxied MJPEG stream from the gate ESP32-CAM |
+| `POST` | `/api/camera/set_ip` | Update the active ESP32-CAM IP address |
+| `GET` | `/api/camera/control` | Retrieve camera control telemetry |
+| `GET` | `/api/admin/metrics` | Operator occupancy, revenue, and rolling log metrics |
+| `POST` | `/api/admin/gate-override` | Trigger a manual gate/barrier override |
+| `POST` | `/api/admin/reset` | Reset state back to `default_parking_slots.json` |
+
+</details>
+
+---
+
+## ⚙️ Configuration
+
+<details>
+<summary><b>Click to expand <code>config/settings.json</code> reference</b></summary>
+
+<br />
 
 ```json
 {
   "server": { "host": "127.0.0.1", "port": 5000 },
-  "camera": { "default_ip": "10.113.98.211", "stream_port": 81 },
+  "camera": { "default_ip": "10.113.98.211", "stream_port": 81, "socket_timeout_seconds": 10.0 },
   "alpr": {
     "tesseract_cmd_windows": "C:\\Program Files\\Tesseract-OCR\\tesseract.exe",
     "motion_cooldown_seconds": 8,
@@ -110,89 +184,69 @@ Edit [`config/settings.json`](config/settings.json) to match your local environm
 }
 ```
 
-### 3. Run the System
-
-- **One-click on Windows:** double-click [`bootup.bat`](bootup.bat) to start the Flask server, ALPR engine, and all web portals.
-- **Manual (two terminals):**
-
-```bash
-# Terminal 1 — Core Flask Web Server
-python app.py
-
-# Terminal 2 — Autonomous ALPR Engine
-python -u alpr_system.py
-```
-
-### 4. Open the Portals
-
-| Portal | URL | Purpose |
-| :--- | :--- | :--- |
-| Central Gateway | `http://127.0.0.1:5000/` | Unified hub & navigation |
-| Driver Booking Portal | `http://127.0.0.1:5000/consumer` | Live slot lookup, booking & QR passes |
-| Operator Command Deck | `http://127.0.0.1:5000/admin` | Occupancy, revenue, logs & overrides |
-| Camera Master Console | `http://127.0.0.1:5000/camera-master` | Live ESP32-CAM IP & stream control |
+</details>
 
 ---
 
-## 📡 REST API Reference
+## 🌐 B2B & C2B Ecosystem
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/api/status` | Full parking status across all hubs |
-| `GET` | `/api/slots/<building_id>` | Slot list for a specific building (`A`, `B`, `C`) |
-| `POST` | `/api/reserve` | Reserve a parking slot (returns reservation ID) |
-| `POST` | `/api/cancel` | Cancel an active reservation |
-| `POST` | `/api/release-slot` | Release an occupied slot when a vehicle exits |
-| `POST` | `/api/alpr/detect` | Submit a detected license plate for routing & assignment |
-| `GET` | `/video_feed` | Proxied MJPEG video stream from the gate camera |
-| `POST` | `/api/camera/set_ip` | Update the active ESP32-CAM IP address |
-| `GET` | `/api/camera/control` | Retrieve camera control telemetry |
-| `GET` | `/api/admin/metrics` | Operator occupancy, revenue, and log metrics |
-| `POST` | `/api/admin/gate-override` | Manual barrier/gate override |
-| `POST` | `/api/admin/reset` | Reset parking state to default configuration |
+All client targets consume the **single unified REST API** hosted by [`app.py`](app.py).
+
+| Side | Modules / Platform Targets |
+| :--- | :--- |
+| **🏢 B2B Suite ([`B2B/`](B2B/README.md))** | ALPR Enterprise Service · Core Server Connector · Operator Dashboard · Camera Master · Fleet Management · Barrier Hardware & ESP32 Firmware · Analytics Engine |
+| **🚗 C2B Clients ([`C2B/`](C2B/README.md))** | Android (Kotlin) · iOS (SwiftUI) · Windows (C# / WinUI 3) · Linux (Python / GTK) · AR Windshield HUD · VR Digital Twin (Meta Quest & Oculus) · Android Auto · Web Portal · WearOS & watchOS |
 
 ---
 
 ## 📂 Project Structure
 
+<details>
+<summary><b>Click to expand full directory tree</b></summary>
+
+<br />
+
 ```text
 smart-park-ai/
-├── app.py                        # Core Flask server, REST API & SQLite persistence
-├── alpr_system.py                # Autonomous motion trigger & ALPR runner
-├── bootup.bat                    # One-click Windows launcher
-├── requirements.txt              # Python dependencies
-├── alpr_engine/                  # Modular computer-vision & OCR engine
-│   ├── api_client.py             # Backend sync & offline fallback logic
-│   ├── config.py                 # Runtime configuration loader
-│   ├── ocr.py                    # Thresholding, Tesseract OCR & plate correction
-│   ├── stream.py                 # Threaded MJPEG stream reader
-│   └── upscaler.py               # PyTorch EDSR 4x super-resolution (CUDA/CPU)
+├── app.py                          # Core Flask server, REST API & SQLite persistence
+├── alpr_system.py                  # Autonomous motion trigger & ALPR runner
+├── bootup.bat                      # One-click Windows launcher
+├── requirements.txt                # Python dependencies
+├── assets/                         # README banner, pipeline SVG & showcase visual
+├── alpr_engine/                    # Modular CV & OCR engine
+│   ├── api_client.py               # Backend sync & offline fallback logic
+│   ├── config.py                   # Runtime config loader
+│   ├── ocr.py                      # Thresholding, Tesseract OCR & plate correction
+│   ├── stream.py                   # Threaded MJPEG stream reader
+│   └── upscaler.py                 # PyTorch EDSR 4x super-resolution (CUDA/CPU)
 ├── config/
-│   ├── settings.json             # Server, camera, ALPR & economy config
-│   └── default_parking_slots.json# Initial building & slot layout templates
-├── templates/                    # Flask HTML portals (index, consumer, admin, camera_master)
-├── static/                       # CSS & JS assets
-├── B2B/                          # Enterprise operator, fleet, barrier & analytics suite
-├── C2B/                          # Multi-platform driver clients (mobile, desktop, AR/VR, wearables)
-├── docs/                         # System documentation & IoT research references
-├── tooling/                      # Utility scripts & hardware toolchain docs
-└── .agents/                      # Architecture mindmap, agent rules & operational skills
+│   ├── settings.json               # Server, camera, ALPR & economy config
+│   └── default_parking_slots.json  # Initial building & slot layout templates
+├── templates/                      # HTML portals (index, consumer, admin, camera_master)
+├── static/                         # CSS & JS assets
+├── B2B/                            # Facility operator, fleet, barrier & analytics suite
+├── C2B/                            # Multi-platform driver client blueprints (9 targets)
+├── docs/                           # System documentation & IoT research references
+├── tooling/                        # Utility scripts & hardware toolchain docs
+└── .agents/                        # Architecture mindmap, rules & operational skills
 ```
 
-> **Note on Hardware Toolchains:** The standalone Linux `arduino-ide.AppImage` (~193 MB) is excluded from Git to stay under GitHub's 100 MB file limit. Download Arduino IDE directly from [arduino.cc](https://www.arduino.cc/en/software) to flash ESP32-CAM / barrier servo firmware (see [`tooling/tools/README.md`](tooling/tools/README.md)).
+</details>
+
+> **Hardware Toolchain Note:** The standalone Linux `arduino-ide.AppImage` (~193 MB) is excluded from Git to stay under GitHub's 100 MB file limit. Download Arduino IDE directly from [arduino.cc](https://www.arduino.cc/en/software) to flash ESP32-CAM and servo barrier firmware (see [`tooling/tools/README.md`](tooling/tools/README.md)).
 
 ---
 
-## 📚 Additional Documentation
+## 📚 Documentation & Community
 
-- [Official System Documentation](docs/SMART_PARK_DOCUMENTATION.md)
-- [System Mindmap](.agents/MINDMAP.md)
-- [B2B Enterprise Suite](B2B/README.md)
-- [C2B Multi-Platform Clients](C2B/README.md)
-- [Ground Truth & Architecture Rules](.agents/AGENTS.md)
+- 📖 [Official System Documentation](docs/SMART_PARK_DOCUMENTATION.md)
+- 🗺️ [System Mindmap](.agents/MINDMAP.md)
+- 🤝 [Contributing Guide](CONTRIBUTING.md)
+- 🐛 [Report a Bug](.github/ISSUE_TEMPLATE/bug_report.md) · 💡 [Request a Feature](.github/ISSUE_TEMPLATE/feature_request.md)
 
----
-
-## 🛠️ Tech Stack
-
-**Backend:** Python, Flask, SQLite 3 · **AI / Vision:** PyTorch, `super-image` (EDSR), OpenCV, Tesseract OCR, NumPy, Pillow · **Frontend:** HTML5, CSS3 (Glassmorphism), Vanilla JavaScript · **Edge Hardware:** ESP32-CAM, Servo Gate Barriers
+<div align="center">
+  <br />
+  <sub>Built with <b>Python · Flask · PyTorch · OpenCV · Tesseract · SQLite · ESP32-CAM</b></sub>
+  <br />
+  <sub>If you found SmartPark AI useful, consider giving it a ⭐ on GitHub!</sub>
+</div>

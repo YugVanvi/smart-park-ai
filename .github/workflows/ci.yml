@@ -1,0 +1,35 @@
+name: SmartPark AI Checks
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    name: Syntax & Config Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate Python syntax
+        run: |
+          python -m py_compile app.py alpr_system.py alpr_engine/*.py
+
+      - name: Validate JSON configuration files
+        run: |
+          python - <<'EOF'
+          import glob, json
+          for path in sorted(glob.glob("config/*.json")):
+              with open(path, encoding="utf-8") as f:
+                  json.load(f)
+              print(f"OK: {path}")
+          EOF
